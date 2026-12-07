@@ -2135,7 +2135,7 @@ export function SiteFooter() {
               <a className="joey-home-button" href="https://joeyhou.org/">
                 <img src="/joey-profile.png" alt="" width="18" height="18" loading="lazy" />
                 <span>All my websites</span>
-                <span className="joey-home-arrow" aria-hidden="true">←</span>
+                <span className="joey-home-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               </a>
             </div>
           </div>

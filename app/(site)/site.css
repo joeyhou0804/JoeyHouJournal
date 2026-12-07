@@ -794,7 +794,7 @@ a.joey-home-button {
   line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 .joey-home-button img {
   display: block;
@@ -804,12 +804,13 @@ a.joey-home-button {
   border-radius: 50%;
   object-fit: cover;
 }
-.joey-home-arrow { display: inline-block; width: 0; opacity: 0; margin-left: -8px; overflow: hidden; transition: width 180ms ease, opacity 180ms ease, margin 180ms ease; }
-a.joey-home-button:focus-visible { outline: 3px solid #758afa; outline-offset: 6px; }
-.joey-home-button:focus-visible .joey-home-arrow { width: 1em; margin-left: 0; opacity: 1; }
+.joey-home-arrow { display: inline-flex; align-items: center; flex: 0 0 auto; width: 0; opacity: 0; margin-left: -8px; overflow: hidden; transition: width 180ms ease, opacity 180ms ease, margin 180ms ease; }
+.joey-home-arrow svg { display: block; flex: none; }
+a.joey-home-button:focus-visible { outline: 3px solid #758afa; outline-offset: 6px; background: #e60012; color: #ffffff; }
+.joey-home-button:focus-visible .joey-home-arrow { width: 15px; margin-left: 0; opacity: 1; }
 @media (hover: hover) {
-  a.joey-home-button:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #ffffff; }
-  .joey-home-button:hover .joey-home-arrow { width: 1em; margin-left: 0; opacity: 1; }
+  a.joey-home-button:hover { background: #e60012; color: #ffffff; transform: translateY(-2px); box-shadow: 0 5px 0 #ffffff; }
+  .joey-home-button:hover .joey-home-arrow { width: 15px; margin-left: 0; opacity: 1; }
 }
 a.joey-home-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #ffffff; }
 @media (prefers-reduced-motion: reduce) {
