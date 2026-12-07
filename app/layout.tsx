@@ -7,7 +7,10 @@ export const metadata: Metadata = {
   description:
     "Joey Hou's travel journal across the United States — train journeys, destinations, and foods along the way. 小猴同学旅行日记 · 美国游记。",
   icons: {
-    icon: '/favicon.png',
+    icon: [
+      { url: '/favicon.png?v=2', type: 'image/png', sizes: '256x256' },
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml', sizes: 'any' },
+    ],
   },
 }
 
