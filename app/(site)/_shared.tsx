@@ -2119,6 +2119,7 @@ export function SiteFooter() {
     { href: '/destinations', label: ch.destinations },
     { href: '/foods', label: ch.foods },
     { href: '/maps', label: ch.maps },
+    { href: 'https://projectyoshis.com/', label: 'Project Yoshi’s' },
     { href: 'https://joeyhou.studio/', label: locale === 'zh' ? '音乐乐谱' : 'Sheet music' },
   ]
 
