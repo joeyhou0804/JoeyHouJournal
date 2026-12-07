@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import Fuse from 'fuse.js'
 import { useTranslation } from 'src/hooks/useTranslation'
 import { formatDuration } from 'src/utils/formatDuration'
+import { countJourneyStops } from 'src/utils/journeyStopCount'
 import {
   C,
   BODY,
@@ -162,6 +163,7 @@ export default function JourneyDetailPage() {
 
   const mapPlaces = useMemo(() => (journey ? journeyMapBlockPlaces(allDestinations, journey.name) : []), [allDestinations, journey])
   const mapHome = useMemo(() => (journey ? journeyMapBlockHome(journey, homeLocations) : null), [journey, homeLocations])
+  const stopCount = countJourneyStops(mapPlaces, mapHome)
 
   /* ---------- Fuzzy search (same recipe as the list pages) ---------- */
 
@@ -226,7 +228,7 @@ export default function JourneyDetailPage() {
         chips={[
           { icon: <CalendarSvg size={14} />, text: `${journey.startDate} — ${journey.endDate}` },
           { icon: <StarSvg size={13} />, text: formatDuration(journey.days, journey.nights, tr) },
-          { icon: <PinSvg size={13} />, text: `${journey.totalPlaces || places.length} ` + (locale === 'zh' ? '个地点' : 'places') },
+          { icon: <PinSvg size={13} />, text: `${stopCount} ` + (locale === 'zh' ? '个地点' : stopCount === 1 ? 'place' : 'places') },
         ]}
         image="/images/site/yoshi_safari_van.webp"
         imageAlt={locale === 'zh' ? '耀西趴在越野车顶上看地图' : 'Yoshi reading a map on top of a safari van'}
@@ -245,7 +247,7 @@ export default function JourneyDetailPage() {
 
           <Reveal>
             <div className="relative">
-              <StarburstBadge value={places.length} label={p.badgeStops} />
+              <StarburstBadge value={stopCount} label={locale === 'en' && stopCount === 1 ? 'stop' : p.badgeStops} />
               <ChunkyFrame>
                 <JourneyMap places={mapPlaces} segments={journey.segments} home={mapHome} />
                 <MapLegend

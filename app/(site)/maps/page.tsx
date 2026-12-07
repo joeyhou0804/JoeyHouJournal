@@ -69,7 +69,7 @@ const P = {
     mapSub: 'Click a pin to peek inside — golden pins mark places visited more than once!',
     legendOnce: 'Visited once',
     legendMulti: 'Visited multiple times',
-    badgeSpots: 'spots',
+    badgeSpots: 'places',
     mapFiltersLabel: 'Map filters',
     filterHome: 'Home base',
     filterGroup: 'Group size',
@@ -324,6 +324,10 @@ export default function MapsPage() {
       }))
   }, [destinationsData, homeLocations, mapHome, mapGroup, mapOther])
 
+  // Count each mapped place once, independently of its posts or trips.
+  // Match DestinationsMap's name-based pin grouping after applying filters.
+  const uniquePlaceCount = useMemo(() => new Set(mapPlaces.map(place => place.name)).size, [mapPlaces])
+
   /* ---------- Fun facts: train routes map ---------- */
 
   const trainMapPlaces = useMemo(() => {
@@ -559,7 +563,7 @@ export default function MapsPage() {
             <Reveal>
               <div className="relative">
                 {/* Starburst count badge overlapping the frame corner */}
-                <StarburstBadge value={mapPlaces.length} label={p.badgeSpots} />
+                <StarburstBadge value={uniquePlaceCount} label={locale === 'en' && uniquePlaceCount === 1 ? 'place' : p.badgeSpots} />
 
                 <ChunkyFrame>
                   <DestinationsMap places={mapPlaces} />

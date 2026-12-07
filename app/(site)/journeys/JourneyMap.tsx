@@ -6,6 +6,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useTranslation } from 'src/hooks/useTranslation'
 import { isLocalTrip } from 'src/utils/journeyHelpers'
+import { isJourneyHome } from 'src/utils/journeyStopCount'
 import { addTileLayerWithFallback, BASE_TILES } from 'src/utils/mapTiles'
 import { C, MapPinSvg, ArrowSvg, BtnArrow, HighlightTitle, MapStage, mapPinHtml, ContentImage } from '../_shared'
 import type { MapPlace } from '../destinations/DestinationsMap'
@@ -102,6 +103,9 @@ function animateRouteLayers(layers: DrawLayer[], delay: number, duration: number
   layers.forEach(({ line, mode, flowClass }) => {
     const el = line.getElement() as SVGPathElement | null
     if (!el) return
+    // Reset any previous draw/flow before starting another playback.
+    el.style.transition = 'none'
+    if (flowClass) el.classList.remove(flowClass)
     if (mode === 'draw') {
       const origDash = el.getAttribute('stroke-dasharray')
       let len = 0
@@ -255,11 +259,13 @@ const T = {
     hint: 'Use two fingers to move the map',
     home: 'Home',
     pins: 'Markers',
+    replay: 'Replay animation',
   },
   zh: {
     hint: '用双指移动地图',
     home: '大本营',
     pins: '图钉',
+    replay: '重播动画',
   },
 }
 
@@ -291,6 +297,8 @@ export default function JourneyMap({
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const pinsGroupRef = useRef<L.LayerGroup | null>(null)
+  const replayAnimationRef = useRef<(() => void) | null>(null)
+  const [canReplay, setCanReplay] = useState(false)
   const [pinsOn, setPinsOn] = useState(pinsDefaultOn)
   const pinsOnRef = useRef(pinsOn)
   pinsOnRef.current = pinsOn
@@ -350,6 +358,7 @@ export default function JourneyMap({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timeouts: number[] = []
     const vehicleStops: Array<() => void> = []
+    const animations: Array<() => void> = []
 
     const map = L.map(mapContainerRef.current, {
       center: [39.8283, -98.5795],
@@ -494,8 +503,10 @@ export default function JourneyMap({
             if (reducedMotion) {
               drawStaticPlane(map, coords)
             } else {
-              animateRouteLayers([{ line, mode: 'draw', flowClass: 'v3-flow-plane' }], drawDelay, 750, timeouts)
-              vehicleStops.push(startVehicle(map, coords, { kind: 'plane', delay: drawDelay + 850 }))
+              animations.push(() => {
+                animateRouteLayers([{ line, mode: 'draw', flowClass: 'v3-flow-plane' }], drawDelay, 750, timeouts)
+                vehicleStops.push(startVehicle(map, coords, { kind: 'plane', delay: drawDelay + 850 }))
+              })
             }
           })
           return
@@ -540,10 +551,10 @@ export default function JourneyMap({
                   flowClass: 'v3-flow-road',
                 },
               ]
-              if (!reducedMotion) animateRouteLayers(layers, drawDelay, 700, timeouts)
+              if (!reducedMotion) animations.push(() => animateRouteLayers(layers, drawDelay, 700, timeouts))
             })
             // The arcs form a natural out-and-back circuit for the car
-            if (!reducedMotion) vehicleStops.push(startVehicle(map, circuit, { kind: 'car', delay: drawDelay + 800 }))
+            if (!reducedMotion) animations.push(() => vehicleStops.push(startVehicle(map, circuit, { kind: 'car', delay: drawDelay + 800 })))
             return
           }
 
@@ -557,8 +568,10 @@ export default function JourneyMap({
             },
           ]
           if (!reducedMotion) {
-            animateRouteLayers(layers, drawDelay, 800, timeouts)
-            vehicleStops.push(startVehicle(map, coords, { kind: 'car', delay: drawDelay + 900 }))
+            animations.push(() => {
+              animateRouteLayers(layers, drawDelay, 800, timeouts)
+              vehicleStops.push(startVehicle(map, coords, { kind: 'car', delay: drawDelay + 900 }))
+            })
           }
           return
         }
@@ -586,8 +599,10 @@ export default function JourneyMap({
           },
         ]
         if (!reducedMotion) {
-          animateRouteLayers(layers, drawDelay, 900, timeouts)
-          vehicleStops.push(startVehicle(map, coords, { kind: 'train', delay: drawDelay + 1000 }))
+          animations.push(() => {
+            animateRouteLayers(layers, drawDelay, 900, timeouts)
+            vehicleStops.push(startVehicle(map, coords, { kind: 'train', delay: drawDelay + 1000 }))
+          })
         }
       })
     }
@@ -597,9 +612,6 @@ export default function JourneyMap({
        show/hide them without touching the route art. */
     const pinsGroup = L.layerGroup()
     pinsGroupRef.current = pinsGroup
-
-    const atHome = (lat: number, lng: number) =>
-      !!home && Math.abs(home.lat - lat) < 0.0001 && Math.abs(home.lng - lng) < 0.0001
 
     const grouped: { [key: string]: MapPlace[] } = {}
     placesWithCoords.forEach(place => {
@@ -626,7 +638,7 @@ export default function JourneyMap({
     const smallPins = true
     entries.forEach(([key, group], i) => {
       const multi = group.length > 1
-      const groupAtHome = group.some(p => atHome(Number(p.lat), Number(p.lng)))
+      const groupAtHome = group.some(p => isJourneyHome(p, home))
       if (groupAtHome) homeCovered = true
 
       const icon = L.divIcon({
@@ -672,9 +684,25 @@ export default function JourneyMap({
 
     if (pinsOnRef.current) pinsGroup.addTo(map)
 
+    const stopAnimations = () => {
+      timeouts.splice(0).forEach(t => window.clearTimeout(t))
+      vehicleStops.splice(0).forEach(stop => stop())
+    }
+    replayAnimationRef.current = () => {
+      stopAnimations()
+      animations.forEach(start => start())
+      // Restart visible pin drops without changing the camera or toggle.
+      if (map.hasLayer(pinsGroup)) {
+        map.removeLayer(pinsGroup)
+        pinsGroup.addTo(map)
+      }
+    }
+    setCanReplay(animations.length > 0)
+    animations.forEach(start => start())
+
     return () => {
-      timeouts.forEach(t => window.clearTimeout(t))
-      vehicleStops.forEach(stop => stop())
+      replayAnimationRef.current = null
+      stopAnimations()
       if ((map as any)._twoFingerCleanup) (map as any)._twoFingerCleanup()
       map.stop() // halt any in-flight zoom/pan animation so its transition-end never fires on a dead map
       map.remove()
@@ -691,47 +719,63 @@ export default function JourneyMap({
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
         topRight={
-          pinsControl ? (
-            /* Marker visibility switch — legend-styled card in the corner */
-            <button
-              type="button"
-              onClick={() => setPinsOn(v => !v)}
-              aria-pressed={pinsOn}
-              aria-label={t.pins}
-              className="flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1"
-              style={{
-                border: `2.5px solid ${C.charcoal}`,
-                boxShadow: `0 2px 0 ${C.charcoal}`,
-                fontFamily: 'var(--font-body-en), var(--font-body-zh), sans-serif',
-                fontWeight: 700,
-                fontSize: 11,
-                color: C.charcoal,
-              }}
-            >
-              <MapPinSvg size={11} color={pinsOn ? C.red : C.gray} />
-              {/* The label drops on mobile so the switch stays compact
-                  (it stacks under the zoom buttons at the top-left) */}
-              <span className="hidden md:inline">{t.pins}</span>
-              <span
-                className="relative inline-flex shrink-0 items-center rounded-full"
-                style={{ width: 30, height: 17, background: pinsOn ? C.green : C.offwhite, border: `2px solid ${C.charcoal}`, transition: 'background-color 0.15s ease-out' }}
-                aria-hidden="true"
+          <div className="flex items-center gap-1.5">
+            {canReplay && (
+              <button
+                type="button"
+                onClick={() => replayAnimationRef.current?.()}
+                aria-label={t.replay}
+                title={t.replay}
+                className="v2-mp-nav"
+                style={{ width: 30, height: 30 }}
               >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
+            {pinsControl && (
+              /* Marker visibility switch — legend-styled card in the corner */
+              <button
+                type="button"
+                onClick={() => setPinsOn(v => !v)}
+                aria-pressed={pinsOn}
+                aria-label={t.pins}
+                className="flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1"
+                style={{
+                  border: `2.5px solid ${C.charcoal}`,
+                  boxShadow: `0 2px 0 ${C.charcoal}`,
+                  fontFamily: 'var(--font-body-en), var(--font-body-zh), sans-serif',
+                  fontWeight: 700,
+                  fontSize: 11,
+                  color: C.charcoal,
+                }}
+              >
+                <MapPinSvg size={11} color={pinsOn ? C.red : C.gray} />
+                {/* The label drops on mobile so the switch stays compact
+                    (it stacks under the zoom buttons at the top-left) */}
+                <span className="hidden md:inline">{t.pins}</span>
                 <span
-                  className="absolute rounded-full bg-white"
-                  style={{
-                    width: 10,
-                    height: 10,
-                    border: `2px solid ${C.charcoal}`,
-                    left: pinsOn ? 'calc(100% - 11px)' : '1px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    transition: 'left 0.15s ease-out',
-                  }}
-                />
-              </span>
-            </button>
-          ) : undefined
+                  className="relative inline-flex shrink-0 items-center rounded-full"
+                  style={{ width: 30, height: 17, background: pinsOn ? C.green : C.offwhite, border: `2px solid ${C.charcoal}`, transition: 'background-color 0.15s ease-out' }}
+                  aria-hidden="true"
+                >
+                  <span
+                    className="absolute rounded-full bg-white"
+                    style={{
+                      width: 10,
+                      height: 10,
+                      border: `2px solid ${C.charcoal}`,
+                      left: pinsOn ? 'calc(100% - 11px)' : '1px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      transition: 'left 0.15s ease-out',
+                    }}
+                  />
+                </span>
+              </button>
+            )}
+          </div>
         }
       >
         <div ref={mapContainerRef} className="v2-map" style={{ height: '100%', width: '100%' }} />

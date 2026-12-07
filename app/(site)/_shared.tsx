@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { countJourneyStops } from 'src/utils/journeyStopCount'
 
 /* ============================================================
    Shared design system — "Nintendo editorial"
@@ -3027,6 +3028,7 @@ export function JourneyMapBlock({
 
   const places = useMemo(() => journeyMapBlockPlaces(destinations, journey.name), [destinations, journey.name])
   const home = journeyMapBlockHome(journey, homeLocations)
+  const stopCount = countJourneyStops(places, home)
 
   return (
     <div>
@@ -3071,7 +3073,7 @@ export function JourneyMapBlock({
                   className="whitespace-nowrap rounded-full px-3 py-1"
                   style={{ background: C.offwhite, fontFamily: BODY, fontSize: 12, color: C.charcoal, fontWeight: 700 }}
                 >
-                  {journey.totalPlaces || places.length} {labels.places}
+                  {stopCount} {locale === 'en' && stopCount === 1 ? 'place' : labels.places}
                 </span>
                 <Link
                   href={`/journeys/${journey.slug}`}
@@ -3107,7 +3109,7 @@ export function JourneyMapBlock({
       {/* Chunky framed map + starburst stop-count badge */}
       <Reveal delay={80}>
         <div className="relative mt-7">
-          <StarburstBadge value={places.length} label={labels.badgeStops} />
+          <StarburstBadge value={stopCount} label={locale === 'en' && stopCount === 1 ? 'stop' : labels.badgeStops} />
           <ChunkyFrame>
             <JourneyMap key={journey.slug || journey.name} places={places} segments={journey.segments} home={home} />
             <MapLegend
