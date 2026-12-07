@@ -2123,47 +2123,37 @@ export function SiteFooter() {
 
   return (
     <>
-      <footer className="relative" style={{ background: C.charcoal, overflow: 'visible' }}>
+      <footer className="v2-footer" style={{ background: C.charcoal }}>
         <PatternBg id="v2-wm-footer" variant="minimal" stroke="#FFFFFF" opacity={0.05} />
 
-        <div className="relative z-20 mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-14 text-center">
-        <SiteLogo size="lg" invert />
-        <nav className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
-          {navLinks.map(link => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-white"
-              style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 14, color: '#A9A9A2' }}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        {/* Email subscription — opens a v2 dialog (feature parity with the
-            production footer's EmailSubscriptionDrawer) */}
-        <button
-          type="button"
-          onClick={() => setSubscribeOpen(true)}
-          className="v2-btn inline-flex items-center gap-2 whitespace-nowrap rounded-full font-bold uppercase tracking-wide"
-          style={{
-            background: C.yellow,
-            color: C.charcoal,
-            border: `3px solid #FFFFFF`,
-            boxShadow: `0 4px 0 #FFFFFF`,
-            padding: '9px 22px',
-            fontSize: 14,
-            fontFamily: DISPLAY,
-            fontWeight: 600,
-          }}
-        >
-          <MailSvg size={15} />
-          {ch.subscribe}
-        </button>
-        <p style={{ fontFamily: BODY, fontSize: 13, color: '#84847C' }}>{ch.footerTag}</p>
-      </div>
+        <div className="v2-footer-inner">
+          <div className="v2-footer-brand">
+            <SiteLogo href="/" size="lg" invert />
+            <div className="v2-footer-actions">
+              <nav className="v2-footer-nav" aria-label={locale === 'zh' ? '页脚导航' : 'Footer navigation'}>
+                {navLinks.map(link => (
+                  <Link key={link.href} href={link.href} className="v2-footer-link">
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <button
+                type="button"
+                onClick={() => setSubscribeOpen(true)}
+                className="v2-btn v2-footer-subscribe"
+              >
+                <MailSvg size={15} />
+                {ch.subscribe}
+              </button>
+            </div>
+          </div>
+          <div className="v2-footer-credits">
+            <p>{ch.footerTag}</p>
+            <p>© {new Date().getFullYear()} Joey Hou</p>
+          </div>
+        </div>
 
-      {subscribeOpen && <SubscribeDialog locale={locale} onClose={() => setSubscribeOpen(false)} />}
+        {subscribeOpen && <SubscribeDialog locale={locale} onClose={() => setSubscribeOpen(false)} />}
       </footer>
     </>
   )

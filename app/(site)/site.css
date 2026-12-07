@@ -7,6 +7,104 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ---- companion-site footer: brand and links left, credits right ---- */
+.v2-footer {
+  position: relative;
+  overflow: visible;
+  color: #ffffff;
+}
+.v2-footer-inner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 32px 38px;
+}
+.v2-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+}
+.v2-footer-actions,
+.v2-footer-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.v2-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display-en), var(--font-display-zh), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #b9b9b2;
+}
+.v2-footer-link:hover {
+  color: #ffffff;
+}
+.v2-footer-subscribe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #ffc93d;
+  color: #232323;
+  box-shadow: 0 3px 0 #ffffff;
+  font-family: var(--font-display-en), var(--font-display-zh), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.v2-footer a:focus-visible,
+.v2-footer button:focus-visible {
+  outline: 3px solid #ffc93d;
+  outline-offset: 6px;
+}
+.v2-footer-credits {
+  flex-shrink: 0;
+  max-width: 100%;
+  font-family: var(--font-body-en), var(--font-body-zh), sans-serif;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #b9b9b2;
+}
+.v2-footer-credits p + p {
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  .v2-footer-inner {
+    flex-direction: column;
+    gap: 25px;
+    padding: 30px 24px 32px;
+  }
+  .v2-footer-brand {
+    align-items: center;
+  }
+  .v2-footer-actions,
+  .v2-footer-nav {
+    justify-content: center;
+  }
+  .v2-footer-actions {
+    row-gap: 12px;
+  }
+  .v2-footer-credits {
+    flex-shrink: 1;
+    text-align: center;
+    font-size: 11px;
+  }
+}
+
 /* ---- keyframes ---- */
 @keyframes v2-marquee {
   from { transform: translateX(0); }
