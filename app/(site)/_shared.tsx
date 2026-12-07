@@ -2114,14 +2114,6 @@ export function SiteFooter() {
   const { locale } = useTranslation()
   const ch = CHROME[locale as keyof typeof CHROME] || CHROME.en
   const [subscribeOpen, setSubscribeOpen] = useState(false)
-  const navLinks = [
-    { href: '/journeys', label: ch.journeys },
-    { href: '/destinations', label: ch.destinations },
-    { href: '/foods', label: ch.foods },
-    { href: '/maps', label: ch.maps },
-    { href: 'https://projectyoshis.com/', label: 'Project Yoshi’s' },
-    { href: 'https://joeyhou.studio/', label: locale === 'zh' ? '音乐乐谱' : 'Sheet music' },
-  ]
 
   return (
     <>
@@ -2132,13 +2124,6 @@ export function SiteFooter() {
           <div className="v2-footer-brand">
             <SiteLogo href="/" size="lg" invert />
             <div className="v2-footer-actions">
-              <nav className="v2-footer-nav" aria-label={locale === 'zh' ? '页脚导航' : 'Footer navigation'}>
-                {navLinks.map(link => (
-                  <Link key={link.href} href={link.href} className="v2-footer-link">
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
               <button
                 type="button"
                 onClick={() => setSubscribeOpen(true)}
@@ -2147,6 +2132,11 @@ export function SiteFooter() {
                 <MailSvg size={15} />
                 {ch.subscribe}
               </button>
+              <a className="joey-home-button" href="https://joeyhou.org/">
+                <img src="/joey-profile.png" alt="" width="18" height="18" loading="lazy" />
+                <span>All my websites</span>
+                <span className="joey-home-arrow" aria-hidden="true">←</span>
+              </a>
             </div>
           </div>
           <div className="v2-footer-credits">

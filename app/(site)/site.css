@@ -772,3 +772,55 @@ html {
   /* loader paths rest fully drawn when motion is off */
   .v2-draw-path { stroke-dashoffset: 0 !important; }
 }
+
+/* Compact directory link, sized to Journal's Email Updates button. */
+a.joey-home-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #ffc93d;
+  color: #232323;
+  box-shadow: 0 3px 0 #ffffff;
+  font-family: var(--font-display-en), var(--font-display-zh), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.joey-home-button img {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.joey-home-arrow { display: inline-block; width: 0; opacity: 0; margin-left: -8px; overflow: hidden; transition: width 180ms ease, opacity 180ms ease, margin 180ms ease; }
+a.joey-home-button:focus-visible { outline: 3px solid #758afa; outline-offset: 6px; }
+.joey-home-button:focus-visible .joey-home-arrow { width: 1em; margin-left: 0; opacity: 1; }
+@media (hover: hover) {
+  a.joey-home-button:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #ffffff; }
+  .joey-home-button:hover .joey-home-arrow { width: 1em; margin-left: 0; opacity: 1; }
+}
+a.joey-home-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  a.joey-home-button, .joey-home-arrow { transition: none; }
+}
+
+.v2-footer-brand { flex-direction: row; align-items: center; gap: 24px; }
+.v2-footer-actions { flex-wrap: nowrap; gap: 12px; }
+.v2-footer-credits { flex-shrink: 1; }
+@media (max-width: 900px) {
+  .v2-footer-inner, .v2-footer-brand, .v2-footer-actions { flex-direction: column; align-items: center; }
+  .v2-footer-inner { gap: 25px; padding: 30px 24px 32px; }
+  .v2-footer-credits { text-align: center; }
+}
