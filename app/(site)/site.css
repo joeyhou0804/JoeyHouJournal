@@ -796,13 +796,15 @@ a.joey-home-button {
   text-decoration: none;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
 }
-.joey-home-button img {
+/* External-site navigation uses the shared square-with-arrow icon. */
+.joey-home-button::before {
+  content: '';
   display: block;
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  object-fit: cover;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 3h6v6M10 14 21 3M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .joey-home-arrow { display: inline-flex; align-items: center; flex: 0 0 auto; width: 0; opacity: 0; margin-left: -8px; overflow: hidden; transition: width 180ms ease, opacity 180ms ease, margin 180ms ease; }
 .joey-home-arrow svg { display: block; flex: none; }
