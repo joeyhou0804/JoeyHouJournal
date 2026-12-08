@@ -3,9 +3,9 @@ import { v2FontVars } from 'lib/v2-fonts'
 import { BodyFonts } from './BodyFonts'
 
 export const metadata: Metadata = {
-  title: '小猴同学的旅行日记 · 美国',
+  title: 'Joey Hou’s Journal - United States | Exploring America',
   description:
-    'Joey Hou\'s travel journal across the United States — train journeys, destinations, and foods along the way. 小猴同学旅行日记 · 美国游记。',
+    'Follow my train journeys through photographs, personal stories, and local food discoveries along the way.',
 }
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
