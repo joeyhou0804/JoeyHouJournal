@@ -296,13 +296,13 @@ export default function HomePage() {
                 <>
                   <span
                     className="v2-hero-line"
-                    style={{ '--r': '-2deg', fontSize: 'clamp(3.2rem, 11vw, 7.5rem)', color: C.charcoal, animationDelay: '0.05s' } as React.CSSProperties}
+                    style={{ '--r': '-2deg', fontSize: 'clamp(3.2rem, 11vw, 6rem)', color: C.charcoal, animationDelay: '0.05s' } as React.CSSProperties}
                   >
                     {p.heroLine1}
                   </span>
                   <span
                     className="v2-hero-line relative"
-                    style={{ '--r': '1.4deg', fontSize: 'clamp(3.2rem, 11vw, 7.5rem)', color: C.red, animationDelay: '0.18s' } as React.CSSProperties}
+                    style={{ '--r': '1.4deg', fontSize: 'clamp(3.2rem, 11vw, 6rem)', color: C.red, animationDelay: '0.18s' } as React.CSSProperties}
                   >
                     {p.heroLine2}
                     <span className="absolute -bottom-3 left-0 w-full md:-bottom-4">
