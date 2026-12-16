@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { countUniquePlaces, hasMapCoordinates } from 'src/utils/placeCount'
 import {
   C,
   DISPLAY,
@@ -26,7 +27,7 @@ import {
   SiteFooter,
   DrumCarousel,
   ChunkyFrame,
-  StarburstBadge,
+  PlaceCountBadge,
   SearchPill,
   ShowMoreButton,
   EmptyState,
@@ -74,7 +75,6 @@ const P = {
     mapSub: 'Click a pin to peek inside — golden pins mark places visited more than once!',
     legendOnce: 'Visited once',
     legendMulti: 'Visited multiple times',
-    badgeSpots: 'spots',
     listLine1: 'LIST OF',
     listLine2: 'PLACES',
     listSub: 'Click the cards below to view the details!',
@@ -120,7 +120,6 @@ const P = {
     mapSub: '点击图钉，金色图钉表示去过不止一次哦！',
     legendOnce: '去过一次',
     legendMulti: '去过多次',
-    badgeSpots: '处',
     listLine1: '足迹',
     listLine2: '列表',
     listSub: '点击下方卡片查看详情！',
@@ -207,7 +206,7 @@ export default function DestinationsPage() {
   // Map markers follow the map filters
   const mapPlaces = useMemo(() => {
     return applyFilters(destinationsData, mapHome, mapGroup, mapOther, homeLocations)
-      .filter(d => d.lat && d.lng)
+      .filter(hasMapCoordinates)
       .map(d => ({
         id: String(d.id),
         name: d.name,
@@ -351,7 +350,7 @@ export default function DestinationsPage() {
               </p>
             </Reveal>
             {/* Count-up count card (map-legend style) */}
-            <HeroCount value={destinationsData.length} label={p.countLabel} icon={<MapPinSvg size={18} color={C.red} />} loading={loading} loadingIcon="star" />
+            <HeroCount value={countUniquePlaces(destinationsData)} label={p.countLabel} icon={<MapPinSvg size={18} color={C.red} />} loading={loading} loadingIcon="star" />
           </div>
 
           {/* Bowser driving a monster semi truck — extra large, overlapping the wave from the right */}
@@ -402,7 +401,7 @@ export default function DestinationsPage() {
           <Reveal>
             <div className="relative">
               {/* Starburst count badge overlapping the frame corner */}
-              <StarburstBadge value={mapPlaces.length} label={p.badgeSpots} />
+              <PlaceCountBadge places={mapPlaces} />
 
               <ChunkyFrame>
                 <DestinationsMap places={mapPlaces} />

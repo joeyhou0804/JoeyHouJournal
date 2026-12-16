@@ -5,6 +5,7 @@ import { MapPinSvg, StatCard, TrainSvg } from '../../(site)/_shared'
 import type { DrawLoaderIcon } from '../../(site)/_shared'
 import { Btn, C, DISPLAY, BODY, PageHeader, Panel } from '../_ui'
 import { PlusSvg } from '../_list'
+import { countUniquePlaces } from 'src/utils/placeCount'
 
 function ImageSvg({ size = 26, color = C.green }: { size?: number; color?: string }) {
   return (
@@ -42,7 +43,7 @@ export default function AdminDashboard() {
           .slice(0, 5)
 
         setStats({
-          totalDestinations: destinations.length,
+          totalDestinations: countUniquePlaces(destinations),
           totalJourneys: journeys.length,
           totalImages,
           recentDestinations: recentDests

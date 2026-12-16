@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import OverviewControls, { createOverview, type Overview } from '../maps/OverviewControls'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { hasMapCoordinates } from 'src/utils/placeCount'
 import { addTileLayerWithFallback, BASE_TILES, STREET_TILES } from 'src/utils/mapTiles'
 import { C, MapPinSvg, ArrowSvg, BtnArrow, HighlightTitle, MapStage, mapPinHtml, ContentImage, DISPLAY, BODY } from '../_shared'
 
@@ -68,6 +70,7 @@ export default function DestinationsMap({
   const { locale, tr } = useTranslation()
   const t = T[locale as keyof typeof T] || T.en
   const mapContainerRef = useRef<HTMLDivElement>(null)
+  const [overview, setOverview] = useState<Overview | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [dialog, setDialog] = useState<{ places: MapPlace[]; index: number } | null>(null)
@@ -112,11 +115,12 @@ export default function DestinationsMap({
   useEffect(() => {
     if (typeof window === 'undefined' || !mapContainerRef.current || !inView) return
 
-    const placesWithCoords = places.filter(p => Number(p.lat) && Number(p.lng))
+    const placesWithCoords = places.filter(hasMapCoordinates)
 
     const map = L.map(mapContainerRef.current, {
       center: initialCenter ?? [39.8283, -98.5795],
       zoom: initialZoom ?? (isMobile ? 3 : 4),
+      zoomSnap: initialCenter ? 1 : 0.05,
       zoomControl: false, // custom floating zoom buttons live on the stage (off the tilted board)
       scrollWheelZoom: false, // never hijack page scroll — zoom via the floating buttons
       zoomAnimation: false, // instant zoom: avoids _onZoomTransitionEnd firing on an unmounted map
@@ -162,11 +166,6 @@ export default function DestinationsMap({
       }
     }
 
-    addTileLayerWithFallback(map, tiles === 'street' ? STREET_TILES : BASE_TILES, {
-      minZoom: isMobile ? 3 : 4,
-      maxZoom,
-    })
-
     // Group visits by location (groupKey) or name, latest visit first
     const grouped: { [key: string]: MapPlace[] } = {}
     placesWithCoords.forEach(place => {
@@ -182,7 +181,7 @@ export default function DestinationsMap({
     const pinEntries = Object.entries(grouped)
     const smallPins = true
 
-    pinEntries.forEach(([key, group], i) => {
+    const pins = pinEntries.map(([, group], i) => {
       const multi = group.length > 1
       const icon = L.divIcon({
         className: 'v3-pin-wrap',
@@ -199,15 +198,14 @@ export default function DestinationsMap({
 
       // Clicking a pin opens the marker dialog (all screens)
       marker.on('click', () => setDialog({ places: group, index: 0 }))
+      return { state: group[0].state, marker }
     })
 
-    if (initialCenter && initialZoom != null) {
-      // Fixed-view mode (e.g. a single restaurant on the food detail page)
-      map.setView(initialCenter, initialZoom)
-    } else if (placesWithCoords.length > 0) {
-      const bounds = L.latLngBounds(placesWithCoords.map(p => [Number(p.lat), Number(p.lng)] as [number, number]))
-      map.fitBounds(bounds, { padding: [44, 44], maxZoom: Math.min(7, maxZoom) })
-    }
+    setOverview(initialCenter ? null : createOverview(map, pins))
+    addTileLayerWithFallback(map, tiles === 'street' ? STREET_TILES : BASE_TILES, {
+      minZoom: initialCenter ? (isMobile ? 3 : 4) : 2,
+      maxZoom,
+    })
 
     return () => {
       if ((map as any)._twoFingerCleanup) (map as any)._twoFingerCleanup()
@@ -223,6 +221,7 @@ export default function DestinationsMap({
   return (
     <>
       <MapStage
+        overlay={overview && <OverviewControls overview={overview} />}
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
       >

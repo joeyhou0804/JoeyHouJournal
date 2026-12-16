@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import OverviewControls, { createOverview, type Overview } from './OverviewControls'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { countUniquePlaces } from 'src/utils/placeCount'
 import { addTileLayerWithFallback, BASE_TILES } from 'src/utils/mapTiles'
 import { C, DISPLAY, BODY, MapStage, StarSvg, HighlightTitle, ScrollStrip } from '../_shared'
 
@@ -57,6 +59,7 @@ export default function StatesMap({
   const { locale, tr } = useTranslation()
   const t = T[locale as keyof typeof T] || T.en
   const mapContainerRef = useRef<HTMLDivElement>(null)
+  const [overview, setOverview] = useState<Overview | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [dialogState, setDialogState] = useState<string | null>(null)
@@ -105,6 +108,7 @@ export default function StatesMap({
     const map = L.map(mapContainerRef.current, {
       center: [39.8283, -98.5795],
       zoom: isMobile ? 3 : 4,
+      zoomSnap: 0.05,
       zoomControl: false, // custom floating zoom buttons live on the stage
       scrollWheelZoom: false, // never hijack page scroll — zoom via the floating buttons
       zoomAnimation: false, // instant zoom: avoids _onZoomTransitionEnd firing on an unmounted map
@@ -150,21 +154,16 @@ export default function StatesMap({
       }
     }
 
+    setOverview(createOverview(map))
     addTileLayerWithFallback(map, BASE_TILES, {
-      minZoom: isMobile ? 3 : 4,
+      minZoom: 2,
       maxZoom: 10,
     })
-
-    /* The default view frames the lower 48 — Alaska, Hawaii, and Puerto
-       Rico still render and stay clickable, they just don't stretch the
-       initial bounds. */
-    const OUTSIDE_LOWER48 = new Set(['alaska', 'hawaii', 'puerto rico'])
 
     fetch('/states/us-states.json')
       .then(r => r.json())
       .then(data => {
         if (cancelled) return
-        let lower48Bounds: L.LatLngBounds | null = null
         const layer = L.geoJSON(data, {
           style: feature => {
             const name = feature?.properties?.name || ''
@@ -180,10 +179,6 @@ export default function StatesMap({
           onEachFeature: (feature, lyr) => {
             const name: string = feature?.properties?.name || ''
             const visited = visitedSet.has(name.toLowerCase())
-            if (!OUTSIDE_LOWER48.has(name.toLowerCase())) {
-              const b = (lyr as L.GeoJSON).getBounds()
-              lower48Bounds = lower48Bounds ? lower48Bounds.extend(b) : b
-            }
             lyr.on({
               mouseover: () => {
                 ;(lyr as L.Path).setStyle({
@@ -199,7 +194,6 @@ export default function StatesMap({
             })
           },
         }).addTo(map)
-        map.fitBounds(lower48Bounds ?? layer.getBounds(), { padding: [30, 30] })
       })
       .catch(() => {})
 
@@ -225,6 +219,7 @@ export default function StatesMap({
   return (
     <>
       <MapStage
+        overlay={overview && <OverviewControls overview={overview} />}
         onZoomIn={() => mapRef.current?.zoomIn()}
         onZoomOut={() => mapRef.current?.zoomOut()}
       >
@@ -247,7 +242,7 @@ export default function StatesMap({
                 className="whitespace-nowrap rounded-full px-3 py-1"
                 style={{ background: dialogStops.length > 0 ? visitedColor : C.offwhite, color: dialogStops.length > 0 ? '#FFFFFF' : C.charcoal, fontFamily: DISPLAY, fontWeight: 700, fontSize: 12 }}
               >
-                {t.stops(dialogStops.length)}
+                {t.stops(countUniquePlaces(dialogStops))}
               </span>
             </div>
 

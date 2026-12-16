@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { countUniquePlaces, hasMapCoordinates } from 'src/utils/placeCount'
 import {
   C,
   DISPLAY,
@@ -27,7 +28,7 @@ import {
   SiteNav,
   SiteFooter,
   ChunkyFrame,
-  StarburstBadge,
+  PlaceCountBadge,
   EmptyState,
   JourneyMapBlock,
   CharImage,
@@ -69,7 +70,6 @@ const P = {
     mapSub: 'Click a pin to peek inside — golden pins mark places visited more than once!',
     legendOnce: 'Visited once',
     legendMulti: 'Visited multiple times',
-    badgeSpots: 'places',
     mapFiltersLabel: 'Map filters',
     filterHome: 'Home base',
     filterGroup: 'Group size',
@@ -142,7 +142,6 @@ const P = {
     mapSub: '点击图钉，金色图钉表示去过不止一次哦！',
     legendOnce: '去过一次',
     legendMulti: '去过多次',
-    badgeSpots: '处',
     mapFiltersLabel: '地图筛选',
     filterHome: '出发地',
     filterGroup: '出行人数',
@@ -309,7 +308,7 @@ export default function MapsPage() {
 
   const mapPlaces = useMemo(() => {
     return applyDestinationFilters(destinationsData, mapHome, mapGroup, mapOther, homeLocations)
-      .filter(d => d.lat && d.lng)
+      .filter(hasMapCoordinates)
       .map(d => ({
         id: String(d.id),
         name: d.name,
@@ -323,10 +322,6 @@ export default function MapsPage() {
         journeyNameCN: d.journeyNameCN,
       }))
   }, [destinationsData, homeLocations, mapHome, mapGroup, mapOther])
-
-  // Count each mapped place once, independently of its posts or trips.
-  // Match DestinationsMap's name-based pin grouping after applying filters.
-  const uniquePlaceCount = useMemo(() => new Set(mapPlaces.map(place => place.name)).size, [mapPlaces])
 
   /* ---------- Fun facts: train routes map ---------- */
 
@@ -530,7 +525,7 @@ export default function MapsPage() {
               </p>
             </Reveal>
             {/* Count-up destinations card (map-legend style) */}
-            <HeroCount value={destinationsData.length} label={p.countLabel} icon={<MapPinSvg size={18} color={C.red} />} loading={loading} loadingIcon="star" />
+            <HeroCount value={countUniquePlaces(destinationsData.filter(hasMapCoordinates))} label={p.countLabel} icon={<MapPinSvg size={18} color={C.red} />} loading={loading} loadingIcon="star" />
           </div>
 
           {/* Luigi driving his expedition dune buggy — extra large, overlapping the wave from the right */}
@@ -563,7 +558,7 @@ export default function MapsPage() {
             <Reveal>
               <div className="relative">
                 {/* Starburst count badge overlapping the frame corner */}
-                <StarburstBadge value={uniquePlaceCount} label={locale === 'en' && uniquePlaceCount === 1 ? 'place' : p.badgeSpots} />
+                <PlaceCountBadge places={mapPlaces} />
 
                 <ChunkyFrame>
                   <DestinationsMap places={mapPlaces} />

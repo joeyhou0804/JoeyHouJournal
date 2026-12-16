@@ -19,6 +19,7 @@ import {
 } from '../_ui'
 import { PAGE_SIZE_OPTIONS, PencilSvg, PlusSvg, usePagedSearch } from '../_list'
 import { stateMatchesSearch } from 'src/utils/stateSearch'
+import { countUniquePlaces } from 'src/utils/placeCount'
 
 interface Destination {
   id: string
@@ -91,7 +92,7 @@ export default function DestinationsPage() {
         kicker="ADMIN"
         title="Manage"
         accent="Destinations"
-        sub={`${destinations.length} destinations in your journal`}
+        sub={`${countUniquePlaces(destinations)} places across ${destinations.length} posts`}
         actions={
           <Btn variant="primary" href="/admin/destinations/new" icon={<PlusSvg size={13} />}>
             Add Destination

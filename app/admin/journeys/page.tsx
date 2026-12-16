@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { calculateRouteDisplay, calculateRouteDisplayCN } from 'src/utils/journeyHelpers'
-import { TrainSvg } from '../../(site)/_shared'
+import { ContentImage, TrainSvg, journeyMapBlockHome } from '../../(site)/_shared'
+import { countJourneyStops } from 'src/utils/journeyStopCount'
+import { journeyThumbnail } from 'src/utils/journeyThumbnail'
 import {
   Btn,
   Card,
@@ -18,6 +20,23 @@ import {
 } from '../_ui'
 import { PAGE_SIZE_OPTIONS, usePagedSearch } from '../_list'
 import { getStateSearchText } from 'src/utils/stateSearch'
+
+function JourneyName({ journey }: { journey: { name: string; nameCN?: string; thumbnail: string | null } }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl"
+        style={{ background: C.offwhite, border: `2px solid ${C.charcoal}` }}>
+        {journey.thumbnail
+          ? <ContentImage src={journey.thumbnail} alt="" iconSize={16} />
+          : <TrainSvg size={20} color={C.gray} />}
+      </div>
+      <div>
+        <div className="text-[17px] md:text-sm" style={{ fontFamily: DISPLAY, fontWeight: 700, color: C.charcoal }}>{journey.name}</div>
+        {journey.nameCN && <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 12, color: C.gray }}>{journey.nameCN}</div>}
+      </div>
+    </div>
+  )
+}
 
 export default function JourneysPage() {
   const [journeys, setJourneys] = useState<any[]>([])
@@ -48,11 +67,14 @@ export default function JourneysPage() {
         const destinationsData = await destinationsRes.json()
         const homeLocationsData = await homeLocationsRes.json()
 
-        // Calculate totalPlaces dynamically from destinations
-        const journeysWithPlaces = journeysData.map((journey: any) => ({
-          ...journey,
-          totalPlaces: destinationsData.filter((d: any) => d.journeyId === journey.id).length
-        }))
+        const journeysWithPlaces = journeysData.map((journey: any) => {
+          const stops = destinationsData.filter((d: any) => d.journeyId === journey.id)
+          return {
+            ...journey,
+            thumbnail: journeyThumbnail(stops, journey.images?.[0]).url,
+            totalPlaces: countJourneyStops(stops, journeyMapBlockHome(journey, homeLocationsData)),
+          }
+        })
 
         setJourneys(journeysWithPlaces)
         setDestinations(destinationsData)
@@ -104,12 +126,7 @@ export default function JourneysPage() {
                 className="adm-fade-in cursor-pointer"
               >
                 <Card hoverable>
-                  <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 17, color: C.charcoal }}>{journey.name}</div>
-                  {journey.nameCN && (
-                    <div className="mt-0.5" style={{ fontFamily: BODY, fontWeight: 600, fontSize: 13, color: C.gray }}>
-                      {journey.nameCN}
-                    </div>
-                  )}
+                  <JourneyName journey={journey} />
                   <div className="mt-2.5 grid grid-cols-1 gap-1.5" style={{ fontFamily: BODY, fontWeight: 600, fontSize: 13, color: C.gray }}>
                     <div>
                       <span style={{ color: C.charcoal }}>Route:</span> {calculateRouteDisplay(journey, homeLocations)}
@@ -152,8 +169,7 @@ export default function JourneysPage() {
                     style={{ cursor: 'pointer' }}
                   >
                     <td>
-                      {journey.name}
-                      {journey.nameCN && <div style={{ fontSize: 12, color: C.gray }}>{journey.nameCN}</div>}
+                      <JourneyName journey={journey} />
                     </td>
                     <td>
                       {calculateRouteDisplay(journey, homeLocations)}

@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { journeyThumbnail } from 'src/utils/journeyThumbnail'
+import { countUniquePlaces } from 'src/utils/placeCount'
+import { countJourneyStops } from 'src/utils/journeyStopCount'
 import { calculateRouteDisplay, calculateRouteDisplayCN } from 'src/utils/journeyHelpers'
 import {
   C,
@@ -32,6 +35,7 @@ import {
   CharImage,
   SectionLoading,
   EmptyState,
+  journeyMapBlockHome,
   type CardItem,
 } from './_shared'
 import './site.css'
@@ -174,15 +178,16 @@ export default function HomePage() {
 
   const journeyCards: CardItem[] = useMemo(() => {
     return journeysData.slice(0, 8).map(j => {
-      const dest = destinationsData.find(d => d.journeyName === j.name && d.images && d.images.length > 0)
+      const stops = destinationsData.filter(d => d.journeyName === j.name)
+      const placeCount = countJourneyStops(stops, journeyMapBlockHome(j, homeLocations))
       return {
         key: j.slug || j.name,
         href: `/journeys/${j.slug}`,
         title: locale === 'zh' && j.nameCN ? j.nameCN : j.name,
         meta1: locale === 'zh' ? calculateRouteDisplayCN(j, homeLocations) : calculateRouteDisplay(j, homeLocations),
-        meta2: [j.days ? `${j.days} ${locale === 'zh' ? p.days : j.days === 1 ? p.day : p.days}` : null, j.totalPlaces ? `${j.totalPlaces} ${p.places}` : null].filter(Boolean).join(' · ') || undefined,
+        meta2: [j.days ? `${j.days} ${locale === 'zh' ? p.days : j.days === 1 ? p.day : p.days}` : null, placeCount ? `${placeCount} ${locale === 'en' && placeCount === 1 ? 'place' : p.places}` : null].filter(Boolean).join(' · ') || undefined,
         description: j.description ? String(j.description) : undefined,
-        image: dest ? dest.images[0] : null,
+        image: journeyThumbnail(stops, j.images?.[0]).url,
       }
     })
   }, [journeysData, destinationsData, homeLocations, locale, p.days, p.places])
@@ -262,7 +267,7 @@ export default function HomePage() {
     { icon: <FlagSvg size={30} />, value: visitedStates ? visitedStates.count : 0, label: p.statStates, color: C.charcoal, loadingIcon: 'star' as const },
     { icon: <MoonSvg size={30} />, value: visitedStates ? visitedStates.overnightCount : 0, label: p.statOvernight, color: C.red, loadingIcon: 'pin' as const },
     { icon: <CoinSvg size={30} />, value: journeysData.length, label: p.statJourneys, color: C.charcoal, loadingIcon: 'plane' as const },
-    { icon: <PinSvg size={26} />, value: destinationsData.length, label: p.statDestinations, color: C.red, loadingIcon: 'moon' as const },
+    { icon: <PinSvg size={26} />, value: countUniquePlaces(destinationsData), label: p.statDestinations, color: C.red, loadingIcon: 'moon' as const },
   ]
 
   return (

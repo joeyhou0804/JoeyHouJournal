@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Fuse from 'fuse.js'
 import { getStateSearchText } from 'src/utils/stateSearch'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { journeyThumbnail } from 'src/utils/journeyThumbnail'
 import { calculateRouteDisplay, calculateRouteDisplayCN } from 'src/utils/journeyHelpers'
 import { formatDuration } from 'src/utils/formatDuration'
 import {
@@ -243,13 +244,6 @@ export default function JourneysPage() {
   const trips = useMemo(() => {
     return journeysData.map(journey => {
       const journeyDestinations = allDestinations.filter(d => d.journeyName === journey.name)
-      let imageUrl: string | null = null
-      for (const destination of journeyDestinations) {
-        if (destination.images && destination.images.length > 0) {
-          imageUrl = destination.images[0]
-          break
-        }
-      }
       const route = locale === 'zh' ? calculateRouteDisplayCN(journey, homeLocations) : calculateRouteDisplay(journey, homeLocations)
       return {
         name: journey.name,
@@ -261,7 +255,7 @@ export default function JourneysPage() {
         days: journey.days,
         nights: journey.nights,
         duration: formatDuration(journey.days, journey.nights, tr),
-        image: imageUrl,
+        image: journeyThumbnail(journeyDestinations, journey.images?.[0]).url,
       }
     })
   }, [journeysData, allDestinations, homeLocations, locale, tr])

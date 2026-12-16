@@ -1,3 +1,5 @@
+import { countUniquePlaces, hasMapCoordinates } from './placeCount'
+
 type NamedLocation = { name: string; lat: number; lng: number }
 
 export function isJourneyHome(place: NamedLocation, home: NamedLocation | null): boolean {
@@ -10,7 +12,7 @@ export function isJourneyHome(place: NamedLocation, home: NamedLocation | null):
 
 // Match the map's name-based pin groups, excluding the entire home group.
 export function countJourneyStops(places: NamedLocation[], home: NamedLocation | null): number {
-  const mappedPlaces = places.filter(place => Number(place.lat) && Number(place.lng))
+  const mappedPlaces = places.filter(hasMapCoordinates)
   const homeNames = new Set(mappedPlaces.filter(place => isJourneyHome(place, home)).map(place => place.name))
-  return new Set(mappedPlaces.filter(place => !homeNames.has(place.name)).map(place => place.name)).size
+  return countUniquePlaces(mappedPlaces.filter(place => !homeNames.has(place.name)))
 }

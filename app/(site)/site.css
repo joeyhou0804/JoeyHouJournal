@@ -382,6 +382,75 @@ html {
   display: block;
 }
 
+/* ---- off-screen places and the Lower 48 shortcut ---- */
+.v3-overview {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.v3-overview button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  border-radius: 999px;
+  background: #fff;
+  color: #232323;
+  border: 2.5px solid #232323;
+  box-shadow: 0 3px 0 #232323;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.v3-pointer {
+  transform: translateY(-50%);
+  padding: 0 11px;
+}
+.v3-pointer span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: -6px;
+  background: #ffc93d;
+  border-radius: 50%;
+}
+.v3-pointer-right {
+  flex-direction: row-reverse;
+}
+.v3-pointer-right span {
+  margin-inline: 0 -6px;
+}
+.v3-reset {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 13px;
+}
+.v3-overview button:hover,
+.v3-overview button:focus-visible {
+  background: #ffc93d;
+}
+.v3-pointer:hover span,
+.v3-pointer:focus-visible span {
+  background: #fff;
+}
+.v3-overview button:active {
+  box-shadow: 0 1px 0 #232323;
+}
+@media (max-width: 600px) {
+  .v3-overview button {
+    font-size: 12px;
+    gap: 4px;
+    height: 34px;
+  }
+}
+
 /* ---- aerial haze + shadow-box inner shadow ---- */
 .v3-shade {
   position: absolute;

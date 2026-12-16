@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useTranslation } from 'src/hooks/useTranslation'
+import { countUniquePlaces } from 'src/utils/placeCount'
 import { countJourneyStops } from 'src/utils/journeyStopCount'
 
 /* ============================================================
@@ -2369,11 +2370,13 @@ export function MapStage({
   children,
   onZoomIn,
   onZoomOut,
+  overlay,
   topRight,
 }: {
   children: React.ReactNode
   onZoomIn?: () => void
   onZoomOut?: () => void
+  overlay?: React.ReactNode
   /* Optional control pinned to the top-right corner (screen-space, off
      the tilted board) — e.g. the marker visibility toggle. */
   topRight?: React.ReactNode
@@ -2397,6 +2400,7 @@ export function MapStage({
           </button>
         </div>
       )}
+      {overlay}
       {topRight && (
         /* Corner control (e.g. the marker switch) — 8px from the stage
            edge, the same distance the legend keeps from the frame edge
@@ -2518,6 +2522,12 @@ export function StarburstBadge({ value, label }: { value: React.ReactNode; label
       </div>
     </div>
   )
+}
+
+export function PlaceCountBadge({ places }: { places: readonly { name: string }[] }) {
+  const { locale } = useTranslation()
+  const count = countUniquePlaces(places)
+  return <StarburstBadge value={count} label={locale === 'zh' ? '处' : count === 1 ? 'place' : 'places'} />
 }
 
 /* ---------- Search pill (list pages + detail lists) ---------- */

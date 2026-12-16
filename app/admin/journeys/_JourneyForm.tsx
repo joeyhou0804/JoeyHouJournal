@@ -16,6 +16,8 @@ import {
   PageHeader,
   Panel,
 } from '../_ui'
+import { journeyThumbnail } from 'src/utils/journeyThumbnail'
+import ThumbnailPicker from './_ThumbnailPicker'
 import DestinationPicker from './_DestinationPicker'
 import RoutePointsEditor from './_RoutePointsEditor'
 
@@ -120,6 +122,7 @@ export default function JourneyForm({
   // Destination management state
   const [allDestinations, setAllDestinations] = useState<any[]>(initialAllDestinations ?? [])
   const [selectedDestinationIds, setSelectedDestinationIds] = useState<string[]>([])
+  const [preferredPhoto, setPreferredPhoto] = useState<string | null>(journey?.images?.[0] ?? null)
   const [addDrawerOpen, setAddDrawerOpen] = useState(false)
   const [adding, setAdding] = useState(false)
   const [homeLocations, setHomeLocations] = useState<any[]>([])
@@ -474,6 +477,7 @@ export default function JourneyForm({
     try {
       // Convert points to segments
       const segments = pointsToSegments(routePoints)
+      const images = thumbnail.custom ? [thumbnail.url] : []
       const duration = `${formData.days} day${formData.days > 1 ? 's' : ''}${formData.nights > 0 ? `, ${formData.nights} night${formData.nights > 1 ? 's' : ''}` : ''}`
 
       if (!isEdit) {
@@ -510,7 +514,7 @@ export default function JourneyForm({
           endDisplay: displayEndIndex !== null ? routePoints[displayEndIndex].name : null,
           visitedPlaceIds: [],
           totalPlaces: 0,
-          images: [],
+          images,
           segments: segments,
           isDayTrip: formData.isDayTrip,
           isTrainTrip: formData.isTrainTrip,
@@ -586,6 +590,7 @@ export default function JourneyForm({
 
         const updatedJourney = {
           ...journey,
+          images,
           name: formData.name,
           nameCN: formData.nameCN,
           slug: formData.slug,
@@ -750,6 +755,8 @@ export default function JourneyForm({
   // Destinations currently shown in the Associated Destinations panel
   const linkedDestinations = isEdit && journey ? allDestinations.filter(d => d.journeyName === journey.name) : []
   const selectedDestinations = isEdit ? linkedDestinations : allDestinations.filter(d => selectedDestinationIds.includes(d.id))
+
+  const thumbnail = journeyThumbnail(selectedDestinations, preferredPhoto)
 
   const labelStyle: React.CSSProperties = {
     fontFamily: DISPLAY,
@@ -1010,6 +1017,12 @@ export default function JourneyForm({
             </div>
           )}
         </Panel>
+
+        <ThumbnailPicker
+          destinations={selectedDestinations}
+          thumbnail={thumbnail}
+          onChange={setPreferredPhoto}
+        />
 
         {/* Form Actions */}
         <div className="flex flex-wrap justify-end gap-3">
