@@ -1,34 +1,18 @@
 import { MetadataRoute } from 'next'
-import { getAllJourneys, getAllDestinations } from '@/lib/db'
+import { getAllJourneys, getAllDestinations, getAllFoods } from '@/lib/db'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.joeyhoujournal.com'
 
-  // Fetch all journeys and destinations
-  const journeys = await getAllJourneys()
-  const destinations = await getAllDestinations()
+  const [journeys, destinations, foods] = await Promise.all([
+    getAllJourneys(), getAllDestinations(), getAllFoods(),
+  ])
 
-  // Static routes
-  const routes = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/journeys`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/destinations`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-  ]
+  const routes = ['', '/journeys', '/destinations', '/foods', '/maps'].map(path => ({
+    url: baseUrl + path,
+    changeFrequency: 'weekly' as const,
+    priority: path ? 0.8 : 1,
+  }))
 
   // Journey detail pages
   const journeyRoutes = journeys.map((journey) => ({
@@ -46,5 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...routes, ...journeyRoutes, ...destinationRoutes]
+  const foodRoutes = foods.map(food => ({
+    url: `${baseUrl}/foods/${food.id}`,
+    lastModified: new Date(food.updated_at || food.created_at),
+  }))
+
+  return [...routes, ...journeyRoutes, ...destinationRoutes, ...foodRoutes]
 }

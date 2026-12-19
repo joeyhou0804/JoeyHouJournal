@@ -611,7 +611,7 @@ export default function HomePage() {
       {/* ================= MARQUEE ================= */}
       <Marquee />
 
-      <SiteFooter />
+      <SiteFooter showIntro />
     </div>
   )
 }

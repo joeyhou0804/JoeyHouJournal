@@ -1922,7 +1922,6 @@ const CHROME = {
     subscribeError: 'Something went wrong. Try again!',
     subscribeOk: 'OK',
     subscribeLang: 'Preferred language',
-    footerTag: 'Made with ♥ by Joey Hou · 侯江天（小猴同学）',
   },
   zh: {
     journeys: '旅程',
@@ -1940,7 +1939,6 @@ const CHROME = {
     subscribeError: '哎呀，出了点问题，再试一次吧！',
     subscribeOk: '好的',
     subscribeLang: '偏好语言',
-    footerTag: '小猴同学（侯江天）用 ♥ 制作',
   },
 }
 
@@ -2112,8 +2110,9 @@ export function SiteNav({ current }: { current?: string }) {
   )
 }
 
-export function SiteFooter() {
+export function SiteFooter({ showIntro = false }: { showIntro?: boolean }) {
   const { locale } = useTranslation()
+  const aboutUrl = locale === 'zh' ? 'https://joeyhou.org/zh/about/' : 'https://joeyhou.org/about/'
   const ch = CHROME[locale as keyof typeof CHROME] || CHROME.en
   const [subscribeOpen, setSubscribeOpen] = useState(false)
 
@@ -2122,6 +2121,27 @@ export function SiteFooter() {
       <footer className="v2-footer" style={{ background: C.charcoal }}>
         <PatternBg id="v2-wm-footer" variant="minimal" stroke="#FFFFFF" opacity={0.05} />
 
+        {showIntro && <section className="joey-intro" aria-labelledby="joey-heading">
+          <a href={aboutUrl}>
+            <img src="/joey-profile.png" width="125" height="125" loading="lazy" alt="Joey Hou" />
+          </a>
+          <div>
+            <h2 id="joey-heading">{locale === 'zh' ? '关于我' : 'About me'}</h2>
+            <p>{locale === 'zh' ? (
+              <>我是 Joey Hou（小猴同学）。每次坐火车旅行回来，我就把照片、故事和吃到的美食放到地图上。快来选一站，看看我发现了什么！</>
+            ) : (
+              <>I’m Joey Hou. When I get back from a train trip, I put my photos, stories and food finds on a map. Pick a stop and see what I found!</>
+            )}</p>
+          </div>
+          <a className="joey-home-button" href={aboutUrl}>
+            <span>{locale === 'zh' ? '认识一下我' : 'More about me'}</span>
+            <span className="joey-home-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </a>
+        </section>}
         <div className="v2-footer-inner">
           <div className="v2-footer-brand">
             <SiteLogo href="/" size="lg" invert />
@@ -2141,7 +2161,7 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="v2-footer-credits">
-            <p>{ch.footerTag}</p>
+            <p><a href="https://joeyhou.org/" className="joey-signature">Made by Joey Hou · 侯江天（小猴同学）</a></p>
             <p>© {new Date().getFullYear()} Joey Hou</p>
           </div>
         </div>

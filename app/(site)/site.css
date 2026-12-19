@@ -896,3 +896,40 @@ a.joey-home-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #fff
   .v2-footer-inner { gap: 25px; padding: 30px 24px 32px; }
   .v2-footer-credits { text-align: center; }
 }
+
+/* Personal introduction on the homepage. */
+.joey-intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.5vw, 32px);
+  width: 87.5%;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 50px 0;
+  color: white;
+  border-bottom: 1px solid #ffffff38;
+}
+.joey-intro img { display: block; width: clamp(98px, 10vw, 125px); height: auto; max-width: none; clip-path: circle(46.9%); }
+.joey-intro h2 { font: 650 35px/1.16 var(--font-display-en), var(--font-display-zh), sans-serif; letter-spacing: -.6px; margin: 0 0 9px; color: #ffcf43; }
+.joey-intro p { max-width: 690px; margin: 0; font-size: 17px; line-height: 1.58; text-wrap: pretty; color: inherit; }
+.joey-intro a.joey-home-button { margin-left: auto; margin-right: 23px; font-size: 16px; padding: 11px 21px; background: #ffcf43; transition: margin 180ms ease, transform 180ms ease, box-shadow 180ms ease, color 180ms ease, background-color 180ms ease; }
+.joey-intro a.joey-home-button::before { content: none; }
+.joey-intro a.joey-home-button:is(:hover,:focus-visible) { background: #e60012; color: white; margin-right: 0; }
+.joey-signature { color: inherit; font-weight: 800; text-decoration: none; }
+.joey-signature:hover { text-decoration: underline; }
+@media (max-width: 800px) {
+  .joey-intro { width: 87%; padding: 31px 0 34px; flex-direction: column; text-align: center; gap: 12px; }
+  .joey-intro div { display: contents; }
+  .joey-intro p { max-width: 36ch; text-wrap: balance; }
+  .joey-intro a.joey-home-button { margin: 6px 0 0; }
+  .joey-intro img { width: 78px; }
+  .joey-intro h2 { margin: 0; font-size: 31px; }
+  .joey-intro p { font-size: 16px; }
+}
+@media (max-width: 800px), (hover: none) {
+  .joey-intro .joey-home-arrow { opacity: 1; width: 15px; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .joey-intro a.joey-home-button { transition: none; }
+}
